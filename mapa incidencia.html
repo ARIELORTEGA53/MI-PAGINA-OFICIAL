@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>MAPA DE INCIDENCIA DELICTIVA UNIPIRV PNP ICA</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css"/>
+<style>
+  body { font-family: Arial, sans-serif; background:#f4f4f4; margin:0; padding:0; }
+  h2 { text-align:center; color:#006400; margin-top:20px; text-shadow: 1px 1px 2px #333; }
+  #map { height:650px; width:90%; max-width:1200px; margin:20px auto; border:3px solid #006400; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.3);}
+  .legend { background:white; padding:10px; line-height:18px; color:#333; border-radius:5px; box-shadow:0 0 5px rgba(0,0,0,0.3); }
+  .legend span { display:inline-block; width:15px; height:15px; margin-right:5px; border-radius:3px; }
+  .control-filtro { position:absolute; top:10px; left:50px; z-index:1000; background:white; padding:10px; border-radius:5px; box-shadow:0 0 5px rgba(0,0,0,0.3);}
+  textarea { resize:none; }
+</style>
+</head>
+<body>
+
+<h2>MAPA DE INCIDENCIA DELICTIVA UNIPIRV PNP ICA</h2>
+<div id="map"></div>
+
+<div class="control-filtro">
+  <label><input type="checkbox" id="filtroHurto" checked> Hurto de Vehículo</label><br>
+  <label><input type="checkbox" id="filtroRobo" checked> Robo de Vehículo</label><br>
+  <label><input type="checkbox" id="filtroRecuperados" checked> Vehículos Recuperados</label>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+
+<script>
+// ====== CONFIGURACIÓN ADMIN ======
+const adminMode = true; // Solo tú puedes agregar/editar
+
+// ====== MAPA CENTRADO EN ICA ======
+const map = L.map('map').setView([-14.06777, -75.72861], 13);
+
+// Tile de alto relieve - estilo profesional
+L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+  attribution: 'Map data © OpenStreetMap, SRTM | OpenTopoMap',
+  maxZoom: 17
+}).addTo(map);
+
+// ====== NUEVOS ÍCONOS TIPO GOOGLE MAPS ======
+const icons = {
+  "Hurto de Vehículo": L.icon({
+    iconUrl:'https://maps.google.com/mapfiles/ms/icons/green-dot.png',
+    iconSize:[40,40],
+    iconAnchor:[20,40],
+    popupAnchor:[0,-35]
+  }),
+  "Robo de Vehículo": L.icon({
+    iconUrl:'https://maps.google.com/mapfiles/ms/icons/red-dot.png',
+    iconSize:[40,40],
+    iconAnchor:[20,40],
+    popupAnchor:[0,-35]
+  }),
+  "Vehículos Recuperados": L.icon({
+    iconUrl:'https://maps.google.com/mapfiles/ms/icons/blue-dot.png',
+    iconSize:[40,40],
+    iconAnchor:[20,40],
+    popupAnchor:[0,-35]
+  })
+};
+
+// ====== CLUSTER ======
+const markers = L.markerClusterGroup({
+  spiderfyOnMaxZoom:true,
+  showCoverageOnHover:false,
+  zoomToBoundsOnClick:true
+});
+map.addLayer(markers);
+
+// ====== LISTA DE INCIDENCIAS ======
+let incidencias = [];
+
+// ====== FUNCIONES ======
+function agregarMarcador(lat,lng,tipo,desc,fecha){
+  const marker = L.marker([lat,lng],{icon:icons[tipo]}).bindPopup(
+    `<b>Tipo:</b> ${tipo}<br>
+     <b>Descripción:</b> ${desc}<br>
+     <b>Fecha:</b> ${fecha}`
+  );
+  marker.tipo = tipo;
+  markers.addLayer(marker);
+  incidencias.push(marker);
+}
+
+function mostrarFormulario(lat,lng){
+  const popup = L.popup()
+    .setLatLng([lat,lng])
+    .setContent(`
+      <b>Agregar Incidencia</b><br>
+      Tipo: <select id="tipo">
+        <option>Hurto de Vehículo</option>
+        <option>Robo de Vehículo</option>
+        <option>Vehículos Recuperados</option>
+      </select><br>
+      Descripción:<br><textarea id="desc" rows="3" cols="25"></textarea><br>
+      Fecha: <input type="date" id="fecha"><br><br>
+      <button onclick="guardar(${lat},${lng})" style="background:#006400;color:white;border:none;padding:5px 10px;border-radius:3px;">Guardar</button>
+    `)
+    .openOn(map);
+}
+
+function guardar(lat,lng){
+  const tipo = document.getElementById('tipo').value;
+  const desc = document.getElementById('desc').value;
+  const fecha = document.getElementById('fecha').value || new Date().toLocaleDateString();
+  agregarMarcador(lat,lng,tipo,desc,fecha);
+  map.closePopup();
+}
+
+// Obtener clic para agregar marcadores (solo admin)
+if(adminMode){
+  map.on('click', function(e){
+    mostrarFormulario(e.latlng.lat,e.latlng.lng);
+  });
+}
+
+// ====== FILTROS ======
+function aplicarFiltros(){
+  const filtroHurto = document.getElementById('filtroHurto').checked;
+  const filtroRobo = document.getElementById('filtroRobo').checked;
+  const filtroRecuperados = document.getElementById('filtroRecuperados').checked;
+  
+  markers.clearLayers();
+  
+  incidencias.forEach(m => {
+    if((m.tipo==='Hurto de Vehículo' && filtroHurto) ||
+       (m.tipo==='Robo de Vehículo' && filtroRobo) ||
+       (m.tipo==='Vehículos Recuperados' && filtroRecuperados)){
+      markers.addLayer(m);
+    }
+  });
+}
+
+document.getElementById('filtroHurto').addEventListener('change', aplicarFiltros);
+document.getElementById('filtroRobo').addEventListener('change', aplicarFiltros);
+document.getElementById('filtroRecuperados').addEventListener('change', aplicarFiltros);
+
+// ====== LEYENDA ======
+const legend = L.control({position:'bottomright'});
+legend.onAdd = function(){
+  const div = L.DomUtil.create('div','legend');
+  div.innerHTML = '<h4>Tipos de Incidencia</h4>' +
+    '<span style="background:#006400"></span> Hurto de Vehículo<br>' +
+    '<span style="background:#FF0000"></span> Robo de Vehículo<br>' +
+    '<span style="background:#0000FF"></span> Vehículos Recuperados';
+  return div;
+};
+legend.addTo(map);
+</script>
+
+</body>
+</html>

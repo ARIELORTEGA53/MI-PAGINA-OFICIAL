@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Chat / Reportes Comunitarios - UNIPIRV PNP ICA</title>
+<style>
+  :root{
+    --verde-oscuro:#1B5E20;
+    --verde-claro:#43A047;
+    --gris-fondo:#f4f4f4;
+    --texto:#222;
+  }
+  body{font-family:'Segoe UI',Arial; margin:0; background:var(--gris-fondo); color:var(--texto);}
+  header{background:linear-gradient(90deg,var(--verde-oscuro),#2E7D32); color:white; padding:28px 16px; text-align:center;}
+  .wrap{width:95%; max-width:1200px; margin:24px auto; display:grid; grid-template-columns:1fr 360px; gap:20px;}
+  @media(max-width:980px){ .wrap{grid-template-columns:1fr;} }
+
+  /* LEFT - REPORTES */
+  .box{background:white; border-radius:12px; padding:18px; box-shadow:0 6px 18px rgba(0,0,0,.08);}
+  h2{margin:0 0 12px 0; color:var(--verde-oscuro); border-left:6px solid var(--verde-claro); padding-left:10px; display:inline-block;}
+  label{display:block; font-weight:600; margin-top:8px;}
+  input[type="text"], textarea, input[type="file"]{
+    width:100%; padding:10px; margin-top:6px; border-radius:6px; border:1px solid #ccc; font-size:14px;
+  }
+  textarea{min-height:86px; resize:none;}
+  .controls{display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;}
+  button{background:var(--verde-claro); color:white; border:none; padding:10px 14px; border-radius:8px; font-weight:700; cursor:pointer;}
+  button.alt{background:#d32f2f;}
+  button:disabled{opacity:.6; cursor:not-allowed;}
+  .video-wrap{display:none;}
+  video{width:100%; border-radius:8px; background:#000;}
+
+  .preview {background:#fafafa; padding:8px; border-radius:8px; border:1px solid #eee; margin-top:10px; text-align:center;}
+  .preview img{max-width:100%; border-radius:6px;}
+
+  .report-list{margin-top:18px; display:flex; flex-direction:column; gap:12px;}
+  .report-item{border-left:6px solid var(--verde-claro); background:#fff; padding:12px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.04);}
+  .report-meta{display:flex; gap:12px; align-items:center;}
+  .report-thumb{width:110px; height:80px; object-fit:cover; border-radius:6px; border:1px solid #ddd;}
+  .report-body{flex:1;}
+  .small{font-size:13px; color:#555; margin-top:6px;}
+  .actions{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;}
+
+  /* RIGHT - RECOMENDACIONES + ADMIN */
+  .side {display:flex; flex-direction:column; gap:12px;}
+  .reco-list{display:flex; flex-direction:column; gap:8px; margin-top:8px;}
+  .reco-item{background:#fff; padding:10px; border-radius:8px; border-left:6px solid #ffb300; box-shadow:0 2px 8px rgba(0,0,0,.04); position:relative;}
+  .pinned{border-left-color:#1B5E20;}
+  .reco-meta{font-size:13px; color:#444; margin-top:6px;}
+
+  .admin-box{background:#fff; padding:12px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.04);}
+  .admin-box input{width:100%; margin-top:6px;}
+  .label-muted{font-size:13px; color:#666; margin-top:6px;}
+  select{width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; margin-top:6px;}
+
+  /* comments */
+  .comments{margin-top:8px; display:flex; flex-direction:column; gap:8px;}
+  .comment{background:#f5fdf5; padding:8px; border-radius:6px; border-left:4px solid var(--verde-claro);}
+  .comment small{display:block; color:#555; margin-top:6px;}
+  .comment .delete{background:#b71c1c; color:white; border:none; padding:4px 8px; border-radius:5px; cursor:pointer; float:right;}
+
+  /* util */
+  .muted{color:#666; font-size:13px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Centro de Reportes y Recomendaciones – UNIPIRV PNP ICA</h1>
+</header>
+
+<div class="wrap">
+
+  <!-- LEFT: FORMULARIO + LISTA DE REPORTES -->
+  <div>
+    <div class="box">
+      <h2>Reporte de Vehículos Sospechosos</h2>
+      <p class="muted">Sube foto (galería o cámara), placa, descripción y tu ubicación. Otros usuarios podrán comentar en cada reporte.</p>
+
+      <label for="placa">Placa</label>
+      <input id="placa" type="text" placeholder="Ej: ABC-123">
+
+      <label for="descripcion">Descripción</label>
+      <textarea id="descripcion" placeholder="Describe la situación (color, ubicación exacta, persona, etc.)"></textarea>
+
+      <label for="fotoInput">Foto (galería) o toma ahora</label>
+      <input id="fotoInput" type="file" accept="image/*" capture="environment">
+
+      <div class="controls">
+        <button id="openCameraBtn">📷 Abrir cámara</button>
+        <button id="takePhotoBtn" style="display:none;">📸 Tomar foto</button>
+        <button id="closeCameraBtn" style="display:none;" class="alt">✖ Cerrar cámara</button>
+        <button id="getLocBtn">📍 Obtener ubicación</button>
+        <button id="sendReportBtn">🚨 Reportar vehículo</button>
+      </div>
+
+      <div id="videoWrap" class="video-wrap" style="margin-top:12px;">
+        <video id="video" playsinline autoplay></video>
+      </div>
+
+      <div class="preview" id="previewBox">
+        <p id="noPreview" class="muted">No hay imagen seleccionada.</p>
+        <img id="previewImg" src="" style="display:none;" alt="Preview">
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <input id="lat" type="text" placeholder="Latitud" readonly style="flex:1;">
+        <input id="lng" type="text" placeholder="Longitud" readonly style="flex:1;">
+      </div>
+    </div>
+
+    <div class="box" style="margin-top:14px;">
+      <h2>Reportes Recientes</h2>
+      <div class="report-list" id="reportList">
+        <!-- items dinámicos -->
+      </div>
+      <p class="muted" style="margin-top:10px;">(Los reportes se almacenan localmente en tu navegador. Para producción conectamos a servidor / Firebase.)</p>
+    </div>
+  </div>
+
+  <!-- RIGHT: RECOMENDACIONES + ADMIN -->
+  <div class="side">
+    <div class="box admin-box">
+      <h2>Recomendaciones Públicas</h2>
+      <p class="muted">Cualquiera puede dejar una recomendación. El admin puede fijarla o eliminarla.</p>
+      <input id="recoText" placeholder="Escribe una recomendación...">
+      <button id="addRecoBtn">📢 Publicar recomendación</button>
+
+      <div class="reco-list" id="recoList" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="box admin-box">
+      <h2>Comentarios por Reporte</h2>
+      <label for="selectReport">Selecciona reporte</label>
+      <select id="selectReport"><option value="">-- Ninguno --</option></select>
+
+      <label for="commentText">Tu comentario</label>
+      <input id="commentText" placeholder="Añadir comentario al reporte seleccionado...">
+      <button id="addCommentBtn">💬 Enviar comentario</button>
+
+      <div id="commentPreview" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="box admin-box">
+      <h2>Panel de Administración</h2>
+      <p class="muted">Inicia sesión de admin para eliminar reportes/comentarios o fijar recomendaciones.</p>
+      <input id="adminPass" type="password" placeholder="Contraseña de administradora">
+      <button id="adminLoginBtn">🔒 Entrar como admin</button>
+      <p id="adminStatus" class="muted" style="margin-top:8px;">Estado: desconectada</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ======= Estado local (simulado) ======= */
+let reports = [];      // {id, placa, desc, lat, lng, imageBase64, comments:[{id, text, author, date}]}
+let recommendations = []; // {id, text, pinned:boolean, date}
+let admin = {logged:false};
+let nextReportId = 1;
+let nextCommentId = 1;
+let nextRecoId = 1;
+
+/* ---- Helper DOM ---- */
+const fotoInput = document.getElementById('fotoInput');
+const previewImg = document.getElementById('previewImg');
+const noPreview = document.getElementById('noPreview');
+const placaInput = document.getElementById('placa');
+const descInput = document.getElementById('descripcion');
+const latInput = document.getElementById('lat');
+const lngInput = document.getElementById('lng');
+const reportList = document.getElementById('reportList');
+const selectReport = document.getElementById('selectReport');
+const commentPreview = document.getElementById('commentPreview');
+const recoList = document.getElementById('recoList');
+const adminStatus = document.getElementById('adminStatus');
+
+/* --- Cámara getUserMedia --- */
+let stream = null;
+const openCameraBtn = document.getElementById('openCameraBtn');
+const takePhotoBtn = document.getElementById('takePhotoBtn');
+const closeCameraBtn = document.getElementById('closeCameraBtn');
+const video = document.getElementById('video');
+const videoWrap = document.getElementById('videoWrap');
+openCameraBtn.addEventListener('click', async ()=>{
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode: { ideal: "environment" } }, audio:false });
+    video.srcObject = stream;
+    videoWrap.style.display = 'block';
+    takePhotoBtn.style.display = 'inline-block';
+    closeCameraBtn.style.display = 'inline-block';
+    openCameraBtn.style.display = 'none';
+  }catch(e){ alert('No se pudo abrir la cámara. Revisa permisos.'); console.error(e); }
+});
+takePhotoBtn.addEventListener('click', ()=>{
+  if(!stream) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+  canvas.toBlob(blob=>{
+    const url = URL.createObjectURL(blob);
+    previewImg.src = url; previewImg.style.display='block'; noPreview.style.display='none';
+    // guardar blob en input "virtual"
+    const reader = new FileReader();
+    reader.onload = function(e){ fotoCached = e.target.result; };
+    reader.readAsDataURL(blob);
+    stopCamera();
+  }, 'image/jpeg', 0.85);
+});
+closeCameraBtn.addEventListener('click', ()=>{ stopCamera(); openCameraBtn.style.display='inline-block'; });
+function stopCamera(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } videoWrap.style.display='none'; takePhotoBtn.style.display='none'; closeCameraBtn.style.display='none'; }
+
+/* --- file input preview and capture value --- */
+let fotoCached = null;
+fotoInput.addEventListener('change', e=>{
+  const f = e.target.files[0];
+  if(!f){ previewImg.style.display='none'; noPreview.style.display='block'; fotoCached=null; return; }
+  if(!f.type.startsWith('image/')){ alert('Selecciona una imagen.'); return; }
+  const url = URL.createObjectURL(f);
+  previewImg.src = url; previewImg.style.display='block'; noPreview.style.display='none';
+  const reader = new FileReader();
+  reader.onload = function(ev){ fotoCached = ev.target.result; };
+  reader.readAsDataURL(f);
+});
+
+/* --- geolocalización --- */
+document.getElementById('getLocBtn').addEventListener('click', ()=>{
+  if(!navigator.geolocation){ alert('Tu dispositivo no soporta geolocalización.'); return; }
+  navigator.geolocation.getCurrentPosition(pos=>{
+    latInput.value = pos.coords.latitude.toFixed(6);
+    lngInput.value = pos.coords.longitude.toFixed(6);
+  }, err=>{ alert('No se pudo obtener la ubicación. Activa GPS/permisos.'); console.error(err); }, { enableHighAccuracy:true, timeout:10000 });
+});
+
+/* --- enviar reporte --- */
+document.getElementById('sendReportBtn').addEventListener('click', ()=>{
+  const placa = placaInput.value.trim();
+  const desc  = descInput.value.trim();
+  const lat   = latInput.value.trim();
+  const lng   = lngInput.value.trim();
+  if(!placa || !desc){ alert('Completa placa y descripción.'); return; }
+  // allow submission without photo or location but recommend them
+  const report = { id: nextReportId++, placa, desc, lat, lng, imageBase64: fotoCached, comments:[], date: new Date().toISOString() };
+  reports.unshift(report);
+  // limpiar
+  placaInput.value=''; descInput.value=''; latInput.value=''; lngInput.value=''; fotoInput.value=''; fotoCached=null; previewImg.style.display='none'; noPreview.style.display='block';
+  renderReports(); renderSelectReport();
+  alert('Reporte agregado correctamente. Gracias.');
+});
+
+/* --- renderizar reportes --- */
+function renderReports(){
+  reportList.innerHTML='';
+  if(reports.length===0){ reportList.innerHTML = '<p class="muted">No hay reportes aún.</p>'; return; }
+  reports.forEach(r=>{
+    const div = document.createElement('div'); div.className='report-item';
+    div.innerHTML = `
+      <div class="report-meta">
+        <img class="report-thumb" src="${r.imageBase64 || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjgwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iODAiIGZpbGw9IiNlZWUiLz48L3N2Zz4='}" alt="img">
+        <div class="report-body">
+          <strong>Placa: ${r.placa}</strong>
+          <div class="small">${r.desc}</div>
+          <div class="small">Fecha: ${new Date(r.date).toLocaleString()}</div>
+          ${r.lat && r.lng ? `<div class="small">Ubicación: <a href="https://www.google.com/maps?q=${r.lat},${r.lng}" target="_blank">Ver en mapa</a></div>` : ''}
+        </div>
+      </div>
+      <div class="actions">
+        <button onclick="openCommentBox(${r.id})">💬 Comentar</button>
+        <button onclick="showComments(${r.id})">Ver comentarios (${r.comments.length})</button>
+        ${admin.logged ? `<button style="background:#b71c1c;" onclick="deleteReport(${r.id})">Eliminar</button>` : ''}
+      </div>
+      <div id="comments-for-${r.id}" style="margin-top:10px; display:none;"></div>
+    `;
+    reportList.appendChild(div);
+  });
+}
+
+/* --- select report for commenting --- */
+function renderSelectReport(){
+  selectReport.innerHTML = '<option value="">-- Seleccionar reporte --</option>';
+  reports.forEach(r=>{
+    const opt = document.createElement('option'); opt.value = r.id; opt.text = `#${r.id} - ${r.placa} (${new Date(r.date).toLocaleDateString()})`; selectReport.appendChild(opt);
+  });
+}
+
+/* --- comments UI --- */
+function openCommentBox(reportId){
+  selectReport.value = reportId;
+  commentPreview.innerHTML = '';
+  const box = document.getElementById(`comments-for-${reportId}`);
+  if(box.style.display === 'block'){ box.style.display='none'; return; }
+  // show form under item
+  box.style.display='block';
+  const r = reports.find(x=>x.id===reportId);
+  box.innerHTML = `
+    <div style="margin-top:8px;">
+      <input id="cname-${reportId}" placeholder="Tu nombre (opcional)">
+      <input id="ctext-${reportId}" placeholder="Escribe tu comentario">
+      <div style="margin-top:6px;">
+        <button onclick="addComment(${reportId})">Enviar comentario</button>
+      </div>
+    </div>
+  `;
+}
+
+function showComments(reportId){
+  const r = reports.find(x=>x.id===reportId);
+  const container = document.getElementById(`comments-for-${reportId}`);
+  if(!r) return;
+  if(container.style.display === 'block'){
+    // toggle off
+    container.style.display='none';
+    return;
+  }
+  // render comments
+  container.style.display='block';
+  container.innerHTML = '';
+  if(r.comments.length===0) container.innerHTML = '<div class="muted">No hay comentarios aún.</div>';
+  r.comments.forEach(c=>{
+    const div = document.createElement('div'); div.className='comment';
+    div.innerHTML = `<div>${c.text}</div><small>${c.author || 'Anónimo'} · ${new Date(c.date).toLocaleString()}</small>`;
+    if(admin.logged){
+      const btn = document.createElement('button'); btn.className='delete'; btn.textContent='Eliminar';
+      btn.onclick = ()=>{ deleteComment(reportId, c.id); };
+      div.appendChild(btn);
+    }
+    container.appendChild(div);
+  });
+}
+
+/* --- add comment --- */
+document.getElementById('addCommentBtn').addEventListener('click', ()=>{
+  const id = parseInt(selectReport.value);
+  if(!id){ alert('Selecciona un reporte para comentar.'); return; }
+  const text = document.getElementById('commentText').value.trim();
+  if(!text){ alert('Escribe un comentario.'); return; }
+  const author = 'Ciudadano';
+  const rpt = reports.find(r=>r.id===id);
+  const comment = { id: nextCommentId++, text, author, date: new Date().toISOString() };
+  rpt.comments.push(comment);
+  document.getElementById('commentText').value='';
+  showComments(id);
+  renderReports();
+});
+
+/* addComment inline (button per report) */
+function addComment(reportId){
+  const name = document.getElementById(`cname-${reportId}`)?.value || 'Ciudadano';
+  const text = document.getElementById(`ctext-${reportId}`)?.value || '';
+  if(!text.trim()){ alert('Escribe un comentario.'); return; }
+  const r = reports.find(x=>x.id===reportId);
+  r.comments.push({ id: nextCommentId++, text, author: name, date: new Date().toISOString() });
+  showComments(reportId);
+  renderReports();
+}
+
+/* --- delete comment --- */
+function deleteComment(reportId, commentId){
+  if(!admin.logged){ alert('Permisos denegados.'); return; }
+  const r = reports.find(x=>x.id===reportId);
+  r.comments = r.comments.filter(c=>c.id!==commentId);
+  showComments(reportId);
+  renderReports();
+}
+
+/* --- recommendations --- */
+document.getElementById('addRecoBtn').addEventListener('click', ()=>{
+  const txt = document.getElementById('recoText').value.trim();
+  if(!txt){ alert('Escribe una recomendación.'); return; }
+  const reco = { id: nextRecoId++, text: txt, pinned:false, date:new Date().toISOString() };
+  recommendations.unshift(reco);
+  document.getElementById('recoText').value='';
+  renderRecs();
+});
+
+function renderRecs(){
+  recoList.innerHTML='';
+  if(recommendations.length===0) { recoList.innerHTML='<div class="muted">No hay recomendaciones.</div>'; return; }
+  recommendations.forEach(r=>{
+    const div = document.createElement('div'); div.className='reco-item' + (r.pinned? ' pinned':'');
+    div.innerHTML = `<div style="font-weight:700;">${r.text}</div><div class="reco-meta">Publicado: ${new Date(r.date).toLocaleString()}</div>`;
+    if(admin.logged){
+      const btnDel = document.createElement('button'); btnDel.style.marginTop='8px'; btnDel.style.background='#b71c1c'; btnDel.textContent='Eliminar';
+      btnDel.onclick = ()=>{ recommendations = recommendations.filter(x=>x.id!==r.id); renderRecs(); };
+      const btnPin = document.createElement('button'); btnPin.style.marginLeft='8px'; btnPin.textContent = r.pinned? 'Desfijar':'Fijar';
+      btnPin.onclick = ()=>{ r.pinned = !r.pinned; renderRecs(); };
+      div.appendChild(btnDel); div.appendChild(btnPin);
+    }
+    recoList.appendChild(div);
+  });
+}
+
+/* --- admin login --- */
+document.getElementById('adminLoginBtn').addEventListener('click', ()=>{
+  const pass = document.getElementById('adminPass').value;
+  // contraseña ejemplo: cambia por la tuya
+  if(pass === 'UNIPIRV2025'){
+    admin.logged = true; adminStatus.textContent = 'Estado: conectada (admin)';
+    alert('Administradora activada.');
+    renderRecs(); renderReports();
+  } else { alert('Contraseña incorrecta.'); }
+});
+
+/* --- delete report --- */
+function deleteReport(id){
+  if(!admin.logged){ alert('Permisos denegados.'); return; }
+  if(!confirm('Eliminar reporte?')) return;
+  reports = reports.filter(r=>r.id!==id);
+  renderReports(); renderSelectReport();
+}
+
+/* --- initial render --- */
+renderReports(); renderSelectReport(); renderRecs();
+
+</script>
+</body>
+</html>

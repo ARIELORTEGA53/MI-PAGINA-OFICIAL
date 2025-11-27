@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRODUCCION - UNIPIRV PNP ICA</title>
+<style>
+    :root{--verde-oscuro:#1B5E20;--verde-claro:#43A047;--gris-fondo:#f4f4f4;--gris-texto:#333;}
+    body{font-family:'Segoe UI',Arial;margin:0;background:var(--gris-fondo);}
+    header{background:linear-gradient(to right,var(--verde-oscuro),#2E7D32);color:white;text-align:center;padding:40px;position:relative;}
+
+    /* LOGOS LATERALES */
+    .logo-lateral {
+        position:absolute;
+        top:50%;
+        transform:translateY(-50%);
+        width:95px;
+        opacity:0.92;
+    }
+    .logo-izq { left:20px; }
+    .logo-der { right:20px; }
+
+    nav{background:#154d17;text-align:center;padding:12px;}
+    nav a{color:white;text-decoration:none;margin:0 18px;font-weight:600;}
+    nav a:hover{color:var(--verde-claro);}
+    section{background:white;width:85%;max-width:1100px;margin:40px auto;padding:50px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.1);}
+    h2{color:var(--verde-oscuro);border-left:6px solid var(--verde-claro);padding-left:10px;}
+    .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px;margin-top:20px;}
+    .gallery img{width:100%;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,0.2);transition:transform .3s;}
+    .gallery img:hover{transform:scale(1.03);}
+    footer{background:#222;color:#ddd;text-align:center;padding:30px;margin-top:50px;}
+</style>
+</head>
+<body>
+<header>
+
+    <!-- LOGOS A LOS COSTADOS -->
+    <img src="logo.png" class="logo-lateral logo-izq" alt="Logo UNIPIRV">
+    <img src="logo.png" class="logo-lateral logo-der" alt="Logo UNIPIRV">
+
+    <h1>RESULTADOS DE ESTAS UNIDAD ESPECIALIZADA</h1>
+    <h3>UNIPIRV PNP - ICA</h3>
+</header>
+
+<nav>
+    <a href="inicio.html">Inicio</a>
+    <a href="mision.html">Misión y Visión</a>
+    <a href="servicios.html">Servicios</a>
+    <a href="estructura.html">Estructura Orgánica</a>
+    <a href="galeria.html">Galería</a>
+    <a href="contacto.html">Contacto</a>
+</nav>
+
+<section>
+    <h2>Registro Fotográfico</h2>
+    <p>Documentación de operativos, inspecciones vehiculares y capacitaciones realizadas por la unidad.</p>
+
+    <div class="gallery">
+        <img src="FOTO 1.jpg" alt="Operativo Policial">
+        <img src="FOTO 4.jpg" alt="Capacitación Técnica">
+        <img src="FOTO 3.jpg" alt="Verificación Vehicular">
+        <img src="FOTO 2.jpg" alt="Trabajo de Campo">
+    </div>
+</section>
+
+<footer>
+    <p>&copy; BONNIE – Todos los derechos reservados</p>
+</footer>
+
+</body>
+</html>
