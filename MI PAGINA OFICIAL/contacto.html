@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contacto - UNIPIRV PNP ICA</title>
+<style>
+    :root{
+        --verde-oscuro:#1B5E20;
+        --verde-claro:#43A047;
+        --gris-fondo:#f4f4f4;
+        --gris-texto:#333;
+    }
+    body{
+        font-family:'Segoe UI',Arial;
+        margin:0;
+        background:var(--gris-fondo);
+        color:var(--gris-texto);
+    }
+    header{
+        background:linear-gradient(to right,var(--verde-oscuro),#2E7D32);
+        color:white;
+        text-align:center;
+        padding:40px 20px;
+        position:relative;
+    }
+    header img.logo-lado{
+        width:110px;
+        position:absolute;
+        top:15px;
+    }
+    header img.izq{ left:20px; }
+    header img.der{ right:20px; }
+
+    nav{
+        background:#154d17;
+        text-align:center;
+        padding:12px;
+    }
+    nav a{
+        color:white;
+        text-decoration:none;
+        margin:0 18px;
+        font-weight:600;
+    }
+    nav a:hover{
+        color:var(--verde-claro);
+    }
+
+    section{
+        background:white;
+        width:85%;
+        max-width:1100px;
+        margin:40px auto;
+        padding:50px;
+        border-radius:12px;
+        box-shadow:0 4px 15px rgba(0,0,0,0.1);
+    }
+    h2{
+        color:var(--verde-oscuro);
+        border-left:6px solid var(--verde-claro);
+        padding-left:10px;
+    }
+    .datos-contacto{
+        text-align:center;
+        margin-top:20px;
+        font-size:1.1em;
+    }
+
+    .whatsapp-icon{
+        width:26px;
+        vertical-align:middle;
+        margin-right:8px;
+    }
+
+    footer{
+        background:#222;
+        color:#ddd;
+        text-align:center;
+        padding:30px;
+        margin-top:50px;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <img src="logo.png" class="logo-lado izq" alt="Logo izquierda">
+    <h1>CONTACTO INSTITUCIONAL</h1>
+    <h3>UNIPIRV PNP - ICA</h3>
+    <img src="logo.png" class="logo-lado der" alt="Logo derecha">
+</header>
+
+<nav>
+    <a href="inicio.html">Inicio</a>
+    <a href="mision.html">Misión y Visión</a>
+    <a href="servicios.html">Servicios</a>
+    <a href="estructura.html">Estructura Orgánica</a>
+    <a href="galeria.html">Galería</a>
+    <a href="contacto.html">Contacto</a>
+</nav>
+
+<section>
+    <h2>Contáctenos</h2>
+    <p>Puede comunicarse con la unidad a través de los siguientes medios:</p>
+
+    <div class="datos-contacto">
+        📍 <strong>Dirección:</strong> Prolongacion Arenales S/N - Urb San Joaquin - Ica <br><br>
+
+        ☎️ <strong>Teléfono:</strong> 980 121 970<br><br>
+
+        ✉️ <strong>Correo:</strong> 
+        <a href="mailto:rpica.deprove@policia.gob.pe">
+            rpica.deprove@policia.gob.pe
+        </a><br><br>
+
+        🕐 <strong>Horario:</strong> Lunes a Domingo, las 24 horas del día.<br><br>
+
+        <!-- BOTÓN WHATSAPP PROFESIONAL -->
+        <a href="https://wa.me/51980121970" target="_blank"
+           style="
+           color:var(--verde-oscuro);
+           font-weight:900;
+           text-decoration:none;
+           display:inline-block;
+           margin-top:10px;
+           font-size:1.18em;
+           letter-spacing:1px;">
+            <img src='https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg'
+                 class='whatsapp-icon'>
+            CONTACTAR POR WHATSAPP
+        </a>
+    </div>
+</section>
+
+<footer>
+    <p>&copy; BONNIE – Todos los derechos reservados</p>
+</footer>
+
+</body>
+</html>
